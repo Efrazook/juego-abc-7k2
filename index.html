@@ -1193,6 +1193,30 @@ function gWrite(){
 
 <!-- ===== EXTRA: mascota, rachas, pistas, regalo sorpresa ===== -->
 <style>
+
+/* ===== fondo colorido: cielo de caramelo con nubes y estrellitas ===== */
+:root{--sky:linear-gradient(165deg,#29a3ff 0%,#5f7bff 38%,#a25cf2 68%,#ff72b6 100%)}
+body,.start,.game,.cred{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='260' viewBox='0 0 1000 260'%3E%3Cg fill='white' fill-opacity='.55'%3E%3Cellipse cx='120' cy='80' rx='70' ry='34'/%3E%3Cellipse cx='175' cy='62' rx='52' ry='40'/%3E%3Cellipse cx='225' cy='86' rx='60' ry='28'/%3E%3Cellipse cx='560' cy='170' rx='60' ry='26'/%3E%3Cellipse cx='605' cy='150' rx='44' ry='34'/%3E%3Cellipse cx='650' cy='174' rx='52' ry='22'/%3E%3Cellipse cx='840' cy='60' rx='48' ry='22'/%3E%3Cellipse cx='875' cy='46' rx='34' ry='26'/%3E%3Cellipse cx='910' cy='64' rx='40' ry='18'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 6%/1000px 260px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Ccircle cx='30' cy='40' r='7' fill='%23ffe066' fill-opacity='.7'/%3E%3Ccircle cx='210' cy='70' r='5' fill='%23ffffff' fill-opacity='.6'/%3E%3Ccircle cx='120' cy='160' r='9' fill='%2380ffdb' fill-opacity='.45'/%3E%3Ccircle cx='260' cy='230' r='6' fill='%23ff9ecf' fill-opacity='.6'/%3E%3Ccircle cx='60' cy='250' r='5' fill='%23ffffff' fill-opacity='.5'/%3E%3Cpath d='M180 200 l5 12 13 1 -10 8 4 13 -12 -7 -12 7 4 -13 -10 -8 13 -1z' fill='%23ffe066' fill-opacity='.7'/%3E%3Cpath d='M95 60 l3 8 9 1 -7 5 3 9 -8 -5 -8 5 3 -9 -7 -5 9 -1z' fill='%23ffffff' fill-opacity='.6'/%3E%3C/svg%3E") repeat 0 0/300px 300px,var(--sky)!important;background-color:#5f7bff!important;
+  animation:skymove 60s linear infinite}
+body{background-attachment:fixed!important}
+@keyframes skymove{to{background-position:1000px 6%,0 300px,0 0}}
+h1,h2,h3,.hello,.start p,.ghead h2,footer{text-shadow:0 2px 0 rgba(40,0,90,.35),0 0 14px rgba(40,0,90,.3)}
+h1 span{-webkit-text-stroke:1.5px #fff;paint-order:stroke fill}
+.start .sec{color:#fff!important;opacity:.95}
+@media (prefers-reduced-motion:reduce){body,.start,.game,.cred{animation:none}}
+
+/* botón de música */
+.musbtn{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));z-index:2;font:800 1rem var(--body);color:#fff;
+  background:rgba(255,255,255,.22);border:3px solid #fff;border-radius:999px;padding:6px 14px;min-height:46px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.musbtn i{font-style:normal;font-size:1.4rem;display:inline-block}
+.musbtn[aria-pressed="true"] i{animation:mdance .45s ease-in-out infinite alternate}
+.musbtn[aria-pressed="false"]{opacity:.6}
+.musbtn[aria-pressed="false"] i::after{content:'';}
+@keyframes mdance{from{transform:rotate(-15deg) translateY(0)}to{transform:rotate(15deg) translateY(-4px)}}
+.start.dancing .gbtn i{animation:iwig .47s ease-in-out infinite alternate!important}
+.start.dancing .peek span{animation:mhop .47s ease-in-out infinite alternate}
+.start.dancing .peek span:nth-child(2){animation-delay:.23s}
+@keyframes mhop{to{transform:translateY(-8px) rotate(4deg)}}
 /* tacto: todo botón se "aplasta" al tocarlo */
 button{transition:transform .08s ease}
 button:active{transform:scale(.93)}
@@ -1273,7 +1297,7 @@ body.ml .wrap{padding-bottom:calc(var(--ms,84px) + 30px)}
 @keyframes iwig{0%,80%,100%{transform:none}85%{transform:rotate(-14deg) scale(1.2)}90%{transform:rotate(12deg) scale(1.2)}95%{transform:rotate(-6deg)}}
 .floaty{position:fixed;z-index:0;pointer-events:none;width:clamp(44px,9vw,80px);aspect-ratio:1;border-radius:50%;object-fit:cover;opacity:.0;box-shadow:0 0 0 3px rgba(255,255,255,.6);animation:fup linear forwards}
 @keyframes fup{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.55}90%{opacity:.55}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
-.start>*:not(.topbar):not(.floaty){position:relative;z-index:1}
+.start>*:not(.topbar):not(.floaty):not(.musbtn){position:relative;z-index:1}
 .start .topbar{z-index:2}
 /* tarjeta grande: la foto "salta" de alegría */
 .big.boing #bigImg{animation:imgjoy .9s cubic-bezier(.2,1.5,.4,1)}
@@ -1329,8 +1353,8 @@ function bubble(t,ms){if(M.hidden)return;BUB.textContent=t;BUB.hidden=false;clea
 window.LUMI={mood,bubble};
 /* la mascota mueve la boca cuando la voz habla */
 const _say=say;
-say=function(text,done){const id=++talking;M.classList.add('talk');
-  const stop=()=>{if(id===talking)M.classList.remove('talk')};
+say=function(text,done){const id=++talking;M.classList.add('talk');window.MUSICA&&MUSICA.duck(1);
+  const stop=()=>{if(id===talking){M.classList.remove('talk');window.MUSICA&&MUSICA.duck(0)}};
   _say(text,function(){stop();done&&done()});setTimeout(stop,Math.min(6000,1200+String(text).length*95))};
 /* ¿dónde está la mascota? grande en el inicio, chica en juegos, oculta donde estorba */
 const HIDE={traza:1,pinta:1,escribe:1};
@@ -1422,8 +1446,62 @@ let playMs=0,lastTick=Date.now();
 setInterval(()=>{const now=Date.now();if(document.visibilityState==='visible')playMs+=now-lastTick;lastTick=now;
   if(playMs>=20*60*1000){playMs=0;M.hidden=false;mood('wave',2500);bubble('¡Jugamos harto! Descansemos los ojitos 😴',8000);say('¡Jugamos harto! ¿Descansamos los ojitos un ratito?')}},15000);
 })();
+
+/* ===== canción del inicio: melodía alegre y bailable, generada en vivo (solo suena en el inicio) ===== */
+(function(){
+const BPM=120,S16=60/BPM/4;
+const N=n=>440*Math.pow(2,(n-69)/12);
+const nn={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const P=x=>x==='-'?null:N(12*(+x.slice(-1)+1)+nn[x[0]]+(x[1]==='#'?1:0));
+const MEL=[ // corcheas, 8 por compás
+ 'E5 E5 G5 E5 C5 D5 E5 -','D5 D5 G5 D5 B4 C5 D5 -','C5 C5 E5 C5 A4 B4 C5 -','A4 C5 F5 E5 D5 - C5 -',
+ 'E5 E5 G5 E5 C5 D5 E5 -','D5 D5 G5 D5 B4 C5 D5 -','C5 C5 E5 C5 A4 B4 C5 -','F5 E5 D5 B4 C5 - - -',
+ 'G5 - E5 G5 A5 G5 E5 C5','D5 - B4 D5 G5 F5 D5 B4','C5 E5 A5 G5 E5 C5 D5 E5','F5 E5 D5 C5 D5 - G4 -',
+ 'G5 - E5 G5 A5 G5 E5 C5','D5 - B4 D5 G5 F5 D5 B4','C5 E5 A5 G5 F5 E5 D5 C5','D5 E5 D5 B4 C5 - - -'].map(b=>b.split(' ').map(P));
+const CH=[['C3','C','E','G'],['G2','G','B','D'],['A2','A','C','E'],['F2','F','A','C']];
+const CHORDS=[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,0].map(i=>CH[i]);
+let ctx=null,out=null,timer=0,step=0,nextT=0,on=true,playing=false,noise=null;
+try{on=localStorage.getItem('musica')!=='0'}catch(e){}
+function env(t,a,d,v){const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(out);return g}
+function osc(type,f,t,dur,g){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(g);o.start(t);o.stop(t+dur+.05);return o}
+function xylo(f,t){const g=env(t,.005,.32,.30);osc('sine',f,t,.4,g);const g2=env(t,.003,.08,.10);osc('sine',f*4,t,.12,g2)}
+function bass(f,t){const g=env(t,.01,.2,.32);const o=osc('triangle',f,t,.25,g)}
+function pluck(fs,t){fs.forEach(f=>{const g=env(t,.004,.14,.045);osc('square',f,t,.18,g)})}
+function kick(t){const g=env(t,.002,.25,.9);const o=ctx.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.2);o.connect(g);o.start(t);o.stop(t+.3)}
+function nz(t,dur,v,fq,type){if(!noise){const b=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b}
+  const s=ctx.createBufferSource();s.buffer=noise;const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=fq;const g=env(t,.002,dur,v);s.connect(f);f.connect(g);s.start(t);s.stop(t+dur+.05)}
+const snare=t=>{nz(t,.16,.35,1800,'bandpass');const g=env(t,.002,.08,.15);osc('triangle',220,t,.1,g)};
+const hat=(t,v)=>nz(t,.04,v||.12,8000,'highpass');
+function noteOf(n,o){return N(12*((o||n.slice(-1))*1+1)+nn[n[0]])}
+function sched(i,t){const bar=(i>>4)%16,s16=i&15,ch=CHORDS[bar];
+  if(s16%2===0){const m=MEL[bar][s16>>1];if(m)xylo(m,t)}
+  if(s16===0||s16===8||(s16===14&&bar%2))kick(t);
+  if(s16===4||s16===12)snare(t);
+  if(s16%2===0)hat(t,s16%4===2?.14:.07);
+  const root=noteOf(ch[0]);
+  if([0,3,6,8,11,14].includes(s16))bass(s16===6||s16===14?root*2:root,t);
+  if(s16%4===2)pluck(ch.slice(1).map(x=>noteOf(x,4)),t);
+}
+function tick(){while(nextT<ctx.currentTime+.15){sched(step,nextT);step++;nextT+=S16*(step%2?1.08:.92)}}// un poquito de swing
+function start(){if(playing||!on||$('start').hidden)return;ctx=getCtx();if(!ctx||ctx.state!=='running')return;
+  out=ctx.createGain();out.gain.value=.0001;out.connect(ctx.destination);out.gain.exponentialRampToValueAtTime(.5,ctx.currentTime+.8);
+  step=0;nextT=ctx.currentTime+.1;playing=true;timer=setInterval(tick,40);tick();document.querySelector('.start').classList.add('dancing')}
+function stop(){if(!playing)return;playing=false;clearInterval(timer);const o=out,t=ctx.currentTime;try{o.gain.cancelScheduledValues(t);o.gain.setValueAtTime(o.gain.value,t);o.gain.exponentialRampToValueAtTime(.0001,t+.4);setTimeout(()=>o.disconnect(),600)}catch(e){}
+  document.querySelector('.start').classList.remove('dancing')}
+function duck(x){if(playing&&out){const t=ctx.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(Math.max(.0001,out.gain.value),t);out.gain.linearRampToValueAtTime(x?.15:.5,t+.25)}}
+window.MUSICA={start,stop,duck};
+const b=document.createElement('button');b.className='musbtn';b.innerHTML='<i>🎵</i><span class="lbl">Música</span>';b.setAttribute('aria-pressed',on);b.title='Música';
+$('start').appendChild(b);
+b.onclick=e=>{e.stopPropagation();unlock();on=!on;b.setAttribute('aria-pressed',on);try{localStorage.setItem('musica',on?'1':'0')}catch(e){};on?setTimeout(start,50):stop()};
+// arranca con el primer toque (los navegadores no dejan sonar antes)
+document.addEventListener('pointerdown',()=>{if(!$('start').hidden)setTimeout(start,80)},true);
+new MutationObserver(()=>{$('start').hidden?stop():setTimeout(start,300)}).observe($('start'),{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('visibilitychange',()=>{document.visibilityState==='visible'?setTimeout(start,300):stop()});
+setTimeout(start,500);
+})();
 </script>
 </body>
+
 
 
 </html>
