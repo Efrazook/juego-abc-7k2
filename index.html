@@ -1197,15 +1197,26 @@ function gWrite(){
 button{transition:transform .08s ease}
 button:active{transform:scale(.93)}
 /* mascota */
-.masc{position:fixed;z-index:34;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));width:var(--ms,84px);height:var(--ms,84px);
-  cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));transition:width .3s,height .3s,opacity .3s}
+.masc{position:fixed;z-index:34;left:0;transform:translateX(var(--mx,10px));transition-property:transform,width,height,opacity;transition-timing-function:linear;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:var(--ms,84px);height:var(--ms,84px);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));}
 .masc.home{--ms:min(110px,22vw)}
 .start{padding-bottom:calc(min(110px,22vw) + 24px)!important}
 .masc[hidden]{display:none}
 @media (max-width:700px){.masc:not(.home){--ms:58px}}
 body.mg .gbody{padding-bottom:calc(var(--ms,84px) + 8px)}
 @media (max-width:700px){body.mg .gbody{padding-bottom:64px}}
+.mflip{width:100%;height:100%;transition:transform .25s}.masc.left .mflip{transform:scaleX(-1)}
 .masc svg{width:100%;height:100%;overflow:visible;animation:mbob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+
+.masc.walking svg{animation:mwalk .36s ease-in-out infinite alternate}
+@keyframes mwalk{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+.masc.walking .foot-l{animation:mstep .36s ease-in-out infinite alternate}
+.masc.walking .foot-r{animation:mstep .36s ease-in-out infinite alternate-reverse}
+@keyframes mstep{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.masc.walking .arm-l{animation:mswing .36s infinite alternate;transform-origin:20px 62px}
+@keyframes mswing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.masc.nopoke{pointer-events:none}
+body.ml .wrap{padding-bottom:calc(var(--ms,84px) + 30px)}
 @keyframes mbob{50%{transform:translateY(-5px) scaleY(1.03)}}
 .masc .eyes{animation:mblink 4.2s infinite;transform-origin:50% 47%}
 @keyframes mblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
@@ -1222,17 +1233,18 @@ body.mg .gbody{padding-bottom:calc(var(--ms,84px) + 8px)}
 @keyframes mwave{to{transform:rotate(-55deg)}}
 .masc.tickle svg{animation:mwig .12s 6 alternate}
 @keyframes mwig{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
-.mbub{position:fixed;z-index:34;left:calc(var(--ms,84px) + 22px);bottom:calc(var(--ms,84px) * .55 + 10px);max-width:min(60vw,320px);background:#fff;color:#16324a;
+.mbub{position:absolute;left:calc(100% + 8px);bottom:55%;white-space:normal;width:max-content;max-width:min(60vw,320px);background:#fff;color:#16324a;
   font:800 clamp(1rem,3.6vw,1.3rem)/1.2 var(--display);padding:10px 16px;border-radius:20px 20px 20px 4px;box-shadow:0 6px 14px rgba(0,0,0,.3);pointer-events:none;
   animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
 .mbub[hidden]{display:none}
-.masc.home~.mbub{--ms:min(110px,22vw)}
+.masc.bl .mbub{left:auto;right:calc(100% + 8px);border-radius:20px 20px 4px 20px}
 /* barra hacia el próximo sticker */
 .nextstk{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px auto 0;flex:none}
 .nextstk i{width:clamp(16px,3.6vw,24px);height:clamp(16px,3.6vw,24px);border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.35);display:grid;place-items:center;font-style:normal;font-size:.8em;transition:transform .3s}
 .nextstk i.on{background:var(--c3);border-color:#fff;transform:scale(1.15);box-shadow:0 0 10px var(--c3)}
 .nextstk b{font:800 1.4rem var(--display);margin-left:4px;opacity:.9}
 .nextstk.full b{animation:bump .6s 3}
+@media (max-width:520px){.start .topbar .nextstk{display:none}}
 /* racha */
 .combo{position:fixed;z-index:61;left:50%;top:38%;transform:translate(-50%,-50%);pointer-events:none;font:800 clamp(2.4rem,12vw,5rem)/1 var(--display);color:#fff;
   text-shadow:0 4px 0 #e2468f,0 8px 0 #7b55c7,0 0 30px rgba(244,194,27,.8);animation:combo 1.6s ease forwards;white-space:nowrap}
@@ -1270,7 +1282,7 @@ body.mg .gbody{padding-bottom:calc(var(--ms,84px) + 8px)}
 </style>
 
 <div class="masc home" id="masc" role="button" aria-label="Lumi, tócame">
-<svg viewBox="0 0 120 120" aria-hidden="true">
+<div class="mflip"><svg viewBox="0 0 120 120" aria-hidden="true">
   <defs>
     <radialGradient id="lumiG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe46b"/><stop offset=".6" stop-color="#ffb627"/><stop offset="1" stop-color="#f28a1e"/></radialGradient>
     <linearGradient id="lumiL" x1="0" x2="1"><stop offset="0" stop-color="#5fd068"/><stop offset="1" stop-color="#2f9a3a"/></linearGradient>
@@ -1280,10 +1292,10 @@ body.mg .gbody{padding-bottom:calc(var(--ms,84px) + 8px)}
   <path d="M62 8 C70 -2 86 2 84 10 C76 14 68 12 62 8Z" fill="url(#lumiL)"/>
   <path d="M61 10 C52 2 40 6 42 13 C48 16 56 14 61 10Z" fill="url(#lumiL)"/>
   <!-- brazos -->
-  <ellipse cx="20" cy="74" rx="9" ry="14" fill="#f9a21f" transform="rotate(25 20 74)"/>
+  <g class="arm-l"><ellipse cx="20" cy="74" rx="9" ry="14" fill="#f9a21f" transform="rotate(25 20 74)"/></g>
   <g class="arm-r"><ellipse cx="100" cy="74" rx="9" ry="14" fill="#f9a21f" transform="rotate(-25 100 74)"/></g>
   <!-- pies -->
-  <ellipse cx="44" cy="112" rx="13" ry="7" fill="#e2761a"/><ellipse cx="76" cy="112" rx="13" ry="7" fill="#e2761a"/>
+  <ellipse class="foot-l" cx="44" cy="112" rx="13" ry="7" fill="#e2761a"/><ellipse class="foot-r" cx="76" cy="112" rx="13" ry="7" fill="#e2761a"/>
   <!-- cuerpo -->
   <ellipse cx="60" cy="66" rx="44" ry="46" fill="url(#lumiG)"/>
   <ellipse cx="60" cy="80" rx="26" ry="22" fill="#fff3c4" opacity=".7"/>
@@ -1304,15 +1316,15 @@ body.mg .gbody{padding-bottom:calc(var(--ms,84px) + 8px)}
   <path class="m-smile" d="M48 74 Q60 86 72 74" fill="none" stroke="#2a1a3a" stroke-width="4" stroke-linecap="round"/>
   <g class="m-talk"><ellipse cx="60" cy="78" rx="9" ry="8" fill="#7a1f3a"/><ellipse cx="60" cy="82" rx="5" ry="3" fill="#ff6f8f"/></g>
   <ellipse class="m-o" cx="60" cy="79" rx="5" ry="6" fill="#7a1f3a"/>
-</svg>
-</div>
+</svg></div>
 <div class="mbub" id="mbub" hidden></div>
+</div>
 
 <script>
 (function(){
 const M=$('masc'),BUB=$('mbub');
 let mT=0,bT=0,talking=0;
-function mood(c,ms){M.classList.remove('happy','sad','wave','tickle');void M.offsetWidth;if(c)M.classList.add(c);clearTimeout(mT);if(c)mT=setTimeout(()=>M.classList.remove(c),ms||1500)}
+function mood(c,ms){if(c&&window.LUMI&&LUMI.stopWalk)LUMI.stopWalk();M.classList.remove('happy','sad','wave','tickle');void M.offsetWidth;if(c)M.classList.add(c);clearTimeout(mT);if(c)mT=setTimeout(()=>M.classList.remove(c),ms||1500)}
 function bubble(t,ms){if(M.hidden)return;BUB.textContent=t;BUB.hidden=false;clearTimeout(bT);bT=setTimeout(()=>BUB.hidden=true,ms||2600)}
 window.LUMI={mood,bubble};
 /* la mascota mueve la boca cuando la voz habla */
@@ -1322,11 +1334,24 @@ say=function(text,done){const id=++talking;M.classList.add('talk');
   _say(text,function(){stop();done&&done()});setTimeout(stop,Math.min(6000,1200+String(text).length*95))};
 /* ¿dónde está la mascota? grande en el inicio, chica en juegos, oculta donde estorba */
 const HIDE={traza:1,pinta:1,escribe:1};
+let mx=10,wT=0;
+function msize(){return M.getBoundingClientRect().width||84}
+function setX(x,dur){mx=x;M.style.transitionDuration=(dur||0)+'s, .3s, .3s, .3s';M.style.setProperty('--mx',x+'px');M.classList.toggle('bl',x>innerWidth/2)}
+function walk(){clearTimeout(wT);if(M.hidden||document.visibilityState!=='visible'){wT=setTimeout(walk,3000);return}
+  const w=msize(),max=Math.max(10,innerWidth-w-10);let to=10+Math.random()*(max-10);
+  if(Math.abs(to-mx)<80)to=mx>innerWidth/2?10+Math.random()*innerWidth*.3:max-Math.random()*innerWidth*.3;
+  to=Math.max(10,Math.min(max,to));const dur=Math.abs(to-mx)/70;
+  M.classList.toggle('left',to<mx);M.classList.add('walking');setX(to,dur);
+  wT=setTimeout(()=>{M.classList.remove('walking');wT=setTimeout(walk,2500+Math.random()*4000)},dur*1000)}
+function stopWalk(){clearTimeout(wT);const r=M.getBoundingClientRect();M.classList.remove('walking');setX(Math.round(r.left),0);wT=setTimeout(walk,3000)}
 function place(){const inStart=!$('start').hidden,inGame=!$('game').hidden;
-  M.hidden=!(inStart||(inGame&&!HIDE[G.id]));M.classList.toggle('home',inStart);document.body.classList.toggle('mg',inGame&&!M.hidden);BUB.hidden=true}
+  M.hidden=false;M.classList.toggle('home',inStart);M.classList.toggle('nopoke',inGame&&!!HIDE[G.id]);
+  document.body.classList.toggle('mg',inGame&&!HIDE[G.id]);document.body.classList.toggle('ml',!inStart&&!inGame);BUB.hidden=true;
+  setTimeout(()=>{const max=innerWidth-msize()-10;if(mx>max)setX(Math.max(10,max),.4)},350)}
 new MutationObserver(place).observe($('start'),{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(place).observe($('game'),{attributes:true,attributeFilter:['hidden']});
-place();
+place();setTimeout(walk,2500);
+window.LUMI.stopWalk=stopWalk;
 /* tocar a Lumi: se ríe y dice algo */
 const FR=['¡Hola! Soy Lumi','¡Jiji, cosquillas!','¡Vamos a jugar!','¡Tú puedes!','¡Me encanta aprender contigo!','¡Ñam, me gustan las frutas!','¿Jugamos a los sonidos?','¡Eres mi mejor amigo!'];
 let fi=0;
@@ -1391,7 +1416,7 @@ giveSticker=function(set,after){
 };
 /* tarjeta grande: la foto salta */
 const _open=open;
-open=function(i){_open(i);const b=$('big');b.classList.remove('boing');void b.offsetWidth;b.classList.add('boing')};
+open=function(i){_open(i);mood('happy',1200);const b=$('big');b.classList.remove('boing');void b.offsetWidth;b.classList.add('boing')};
 /* recordatorio amable de descanso cada 20 minutos de juego */
 let playMs=0,lastTick=Date.now();
 setInterval(()=>{const now=Date.now();if(document.visibilityState==='visible')playMs+=now-lastTick;lastTick=now;
@@ -1399,5 +1424,6 @@ setInterval(()=>{const now=Date.now();if(document.visibilityState==='visible')pl
 })();
 </script>
 </body>
+
 
 </html>
