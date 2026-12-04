@@ -867,7 +867,7 @@ function gSound(){
     const box=el('div','opts n'+n);box.style.setProperty('--n',n);gBody.appendChild(box);
     const listen=()=>{token++;try{speechSynthesis.cancel()}catch(e){};playSound(ans)};
     rep.onclick=()=>{unlock();rep.classList.remove('pulse');listen()};
-    opts.forEach(d=>{const b=el('button','opt','<img alt="" decoding="async"><span class="nm"></span>');b.querySelector('img').src=d.img;b.querySelector('.nm').textContent=d.name;b.setAttribute('aria-label',d.name);
+    opts.forEach(d=>{const b=el('button','opt','<img alt="" decoding="async"><span class="nm"></span>');b.querySelector('img').src=d.img;b.querySelector('.nm').textContent=d.name;b.setAttribute('aria-label',d.name);if(d===ans)b.dataset.ok=1;
       b.onclick=()=>{unlock();if(G.busy||b.classList.contains('no'))return;
         if(d===ans){G.busy=true;stopSound();b.classList.add('ok');box.classList.add('done');rep.classList.remove('pulse');
           win('a','¡Muy bien! ¡'+d.name+'!',()=>later(round,500))}
@@ -893,7 +893,7 @@ function gLetter(){
     const q=()=>say('¿Dónde está la '+LNAME[L]+'?');
     ask.onclick=()=>{unlock();q()};
     const cols=shuffle(LCOL);
-    opts.forEach((x,i)=>{const b=el('button','let');b.textContent=x;b.style.setProperty('--tc',`var(${cols[i]})`);b.setAttribute('aria-label','Letra '+x);
+    opts.forEach((x,i)=>{const b=el('button','let');b.textContent=x;b.style.setProperty('--tc',`var(${cols[i]})`);b.setAttribute('aria-label','Letra '+x);if(x===L)b.dataset.ok=1;
       b.onclick=()=>{unlock();if(G.busy||b.classList.contains('no'))return;
         if(x===L){G.busy=true;b.classList.add('ok');box.querySelectorAll('.let').forEach(o=>{if(o!==b)o.style.opacity='.3'});
           const d=firstOf(L);slot.innerHTML='';if(d){const r=el('div','reveal','<img alt=""><span></span>');r.querySelector('img').src=d.img;r.querySelector('span').textContent=L+' de '+d.name;slot.appendChild(r)}
@@ -970,7 +970,7 @@ function gGrow(){
     const ask=()=>say(ans.name+'. ¿Dónde crece?');q.onclick=()=>{unlock();ask()};
     const box=el('div','opts n3');box.style.setProperty('--n',3);w.append(q,box);gBody.appendChild(w);
     opts.forEach(d=>{const b=el('button','opt','<img alt="" decoding="async"><span class="nm"></span>');b.querySelector('img').src=d.plantImg;b.querySelector('.nm').textContent=d.plant.charAt(0).toUpperCase()+d.plant.slice(1);
-      b.setAttribute('aria-label',d.plant);
+      b.setAttribute('aria-label',d.plant);if(d===ans)b.dataset.ok=1;
       b.onclick=()=>{unlock();if(G.busy||b.classList.contains('no'))return;
         if(d===ans){G.busy=true;b.classList.add('ok');box.classList.add('done');win('f','¡Muy bien! '+ans.name+' crece '+ans.grow+': '+ans.plant,()=>later(round,600))}
         else{b.classList.add('no');oops();say('No. Ahí crece '+d.name.toLowerCase()+'. ¡Intenta otra vez!')}};
@@ -1191,5 +1191,213 @@ function gWrite(){
 
 </script>
 
+<!-- ===== EXTRA: mascota, rachas, pistas, regalo sorpresa ===== -->
+<style>
+/* tacto: todo botón se "aplasta" al tocarlo */
+button{transition:transform .08s ease}
+button:active{transform:scale(.93)}
+/* mascota */
+.masc{position:fixed;z-index:34;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));width:var(--ms,84px);height:var(--ms,84px);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));transition:width .3s,height .3s,opacity .3s}
+.masc.home{--ms:min(110px,22vw)}
+.start{padding-bottom:calc(min(110px,22vw) + 24px)!important}
+.masc[hidden]{display:none}
+@media (max-width:700px){.masc:not(.home){--ms:58px}}
+body.mg .gbody{padding-bottom:calc(var(--ms,84px) + 8px)}
+@media (max-width:700px){body.mg .gbody{padding-bottom:64px}}
+.masc svg{width:100%;height:100%;overflow:visible;animation:mbob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes mbob{50%{transform:translateY(-5px) scaleY(1.03)}}
+.masc .eyes{animation:mblink 4.2s infinite;transform-origin:50% 47%}
+@keyframes mblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.masc .m-talk,.masc .e-happy,.masc .m-o{display:none}
+.masc.talk .m-smile{display:none}.masc.talk .m-talk{display:block;animation:mtalk .22s infinite alternate;transform-origin:50% 66%}
+@keyframes mtalk{from{transform:scaleY(.35)}to{transform:scaleY(1.1)}}
+.masc.happy .e-open{display:none}.masc.happy .e-happy{display:block}
+.masc.happy svg{animation:mjump .7s cubic-bezier(.3,1.6,.5,1) 2}
+@keyframes mjump{30%{transform:translateY(-38px) rotate(-10deg) scale(1.08)}60%{transform:translateY(0) scale(1.1,.88)}80%{transform:scale(.96,1.05)}}
+.masc.sad svg{animation:mtilt 1s ease}
+.masc.sad .m-smile,.masc.sad .m-talk{display:none}.masc.sad .m-o{display:block}
+@keyframes mtilt{30%,70%{transform:rotate(-12deg)}}
+.masc.wave .arm-r{animation:mwave .4s ease-in-out 4 alternate;transform-origin:78px 70px}
+@keyframes mwave{to{transform:rotate(-55deg)}}
+.masc.tickle svg{animation:mwig .12s 6 alternate}
+@keyframes mwig{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.mbub{position:fixed;z-index:34;left:calc(var(--ms,84px) + 22px);bottom:calc(var(--ms,84px) * .55 + 10px);max-width:min(60vw,320px);background:#fff;color:#16324a;
+  font:800 clamp(1rem,3.6vw,1.3rem)/1.2 var(--display);padding:10px 16px;border-radius:20px 20px 20px 4px;box-shadow:0 6px 14px rgba(0,0,0,.3);pointer-events:none;
+  animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+.mbub[hidden]{display:none}
+.masc.home~.mbub{--ms:min(110px,22vw)}
+/* barra hacia el próximo sticker */
+.nextstk{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px auto 0;flex:none}
+.nextstk i{width:clamp(16px,3.6vw,24px);height:clamp(16px,3.6vw,24px);border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.35);display:grid;place-items:center;font-style:normal;font-size:.8em;transition:transform .3s}
+.nextstk i.on{background:var(--c3);border-color:#fff;transform:scale(1.15);box-shadow:0 0 10px var(--c3)}
+.nextstk b{font:800 1.4rem var(--display);margin-left:4px;opacity:.9}
+.nextstk.full b{animation:bump .6s 3}
+/* racha */
+.combo{position:fixed;z-index:61;left:50%;top:38%;transform:translate(-50%,-50%);pointer-events:none;font:800 clamp(2.4rem,12vw,5rem)/1 var(--display);color:#fff;
+  text-shadow:0 4px 0 #e2468f,0 8px 0 #7b55c7,0 0 30px rgba(244,194,27,.8);animation:combo 1.6s ease forwards;white-space:nowrap}
+@keyframes combo{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg);opacity:0}20%{transform:translate(-50%,-50%) scale(1.25) rotate(4deg);opacity:1}35%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-90%) scale(.9);opacity:0}}
+/* estrella que vuela al contador */
+.flystar{position:fixed;z-index:62;font-size:56px;pointer-events:none;left:0;top:0}
+/* pista: la respuesta correcta brilla y una manito la señala */
+.hint{animation:hglow .8s ease-in-out infinite alternate!important;position:relative}
+@keyframes hglow{from{box-shadow:0 0 0 4px #fff,0 0 12px 6px var(--c3)}to{box-shadow:0 0 0 8px var(--c3),0 0 34px 14px #fff6b0;transform:scale(1.06)}}
+.hand{position:absolute;right:-6px;bottom:-10px;font-size:46px;z-index:3;pointer-events:none;animation:hpoke .6s ease-in-out infinite alternate;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+@keyframes hpoke{to{transform:translate(-8px,-10px)}}
+/* regalo sorpresa del sticker */
+.stkbox.gift>*:not(.giftbox){display:none!important}
+.giftbox{display:none;font-size:min(46vw,220px);line-height:1;background:none;border:0;cursor:pointer;animation:gshake .9s ease-in-out infinite;padding:10px}
+.stkbox.gift .giftbox{display:block}
+.giftbox+.ghint{display:none}
+.stkbox.gift .ghint{display:block!important;font:800 clamp(1.4rem,6vw,2rem) var(--display);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+@keyframes gshake{0%,50%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-12deg) scale(1.05)}20%{transform:rotate(10deg)}30%{transform:rotate(-8deg) scale(1.08)}40%{transform:rotate(6deg)}}
+/* pantalla de inicio más viva */
+.start .gbtn,.start .mode{animation:bin .6s cubic-bezier(.2,1.5,.4,1) backwards}
+.start .gbtn:nth-child(2){animation-delay:.06s}.start .gbtn:nth-child(3){animation-delay:.12s}.start .gbtn:nth-child(4){animation-delay:.18s}
+.start .gbtn:nth-child(5){animation-delay:.24s}.start .gbtn:nth-child(6){animation-delay:.3s}.start .gbtn:nth-child(7){animation-delay:.36s}
+@keyframes bin{from{transform:scale(.3) translateY(40px);opacity:0}}
+.start .gbtn i{display:inline-block;animation:iwig 3s ease-in-out infinite}
+.start .gbtn:nth-child(odd) i{animation-delay:1.5s}
+@keyframes iwig{0%,80%,100%{transform:none}85%{transform:rotate(-14deg) scale(1.2)}90%{transform:rotate(12deg) scale(1.2)}95%{transform:rotate(-6deg)}}
+.floaty{position:fixed;z-index:0;pointer-events:none;width:clamp(44px,9vw,80px);aspect-ratio:1;border-radius:50%;object-fit:cover;opacity:.0;box-shadow:0 0 0 3px rgba(255,255,255,.6);animation:fup linear forwards}
+@keyframes fup{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.55}90%{opacity:.55}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+.start>*:not(.topbar):not(.floaty){position:relative;z-index:1}
+.start .topbar{z-index:2}
+/* tarjeta grande: la foto "salta" de alegría */
+.big.boing #bigImg{animation:imgjoy .9s cubic-bezier(.2,1.5,.4,1)}
+@keyframes imgjoy{0%{transform:scale(.4) rotate(-12deg)}50%{transform:scale(1.06) rotate(3deg)}75%{transform:scale(.98) rotate(-1deg)}}
+@media (prefers-reduced-motion:reduce){.masc svg,.floaty,.start .gbtn i{animation:none!important}}
+</style>
+
+<div class="masc home" id="masc" role="button" aria-label="Lumi, tócame">
+<svg viewBox="0 0 120 120" aria-hidden="true">
+  <defs>
+    <radialGradient id="lumiG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe46b"/><stop offset=".6" stop-color="#ffb627"/><stop offset="1" stop-color="#f28a1e"/></radialGradient>
+    <linearGradient id="lumiL" x1="0" x2="1"><stop offset="0" stop-color="#5fd068"/><stop offset="1" stop-color="#2f9a3a"/></linearGradient>
+  </defs>
+  <!-- brote en la cabeza -->
+  <path d="M60 22 C60 14 60 10 62 4" stroke="#2f9a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M62 8 C70 -2 86 2 84 10 C76 14 68 12 62 8Z" fill="url(#lumiL)"/>
+  <path d="M61 10 C52 2 40 6 42 13 C48 16 56 14 61 10Z" fill="url(#lumiL)"/>
+  <!-- brazos -->
+  <ellipse cx="20" cy="74" rx="9" ry="14" fill="#f9a21f" transform="rotate(25 20 74)"/>
+  <g class="arm-r"><ellipse cx="100" cy="74" rx="9" ry="14" fill="#f9a21f" transform="rotate(-25 100 74)"/></g>
+  <!-- pies -->
+  <ellipse cx="44" cy="112" rx="13" ry="7" fill="#e2761a"/><ellipse cx="76" cy="112" rx="13" ry="7" fill="#e2761a"/>
+  <!-- cuerpo -->
+  <ellipse cx="60" cy="66" rx="44" ry="46" fill="url(#lumiG)"/>
+  <ellipse cx="60" cy="80" rx="26" ry="22" fill="#fff3c4" opacity=".7"/>
+  <!-- mejillas -->
+  <ellipse cx="30" cy="70" rx="8" ry="5" fill="#ff7aa8" opacity=".7"/><ellipse cx="90" cy="70" rx="8" ry="5" fill="#ff7aa8" opacity=".7"/>
+  <!-- ojos -->
+  <g class="eyes">
+    <g class="e-open">
+      <ellipse cx="44" cy="54" rx="11" ry="13" fill="#fff"/><ellipse cx="76" cy="54" rx="11" ry="13" fill="#fff"/>
+      <circle cx="46" cy="56" r="7" fill="#2a1a3a"/><circle cx="78" cy="56" r="7" fill="#2a1a3a"/>
+      <circle cx="49" cy="52" r="2.8" fill="#fff"/><circle cx="81" cy="52" r="2.8" fill="#fff"/>
+    </g>
+    <g class="e-happy" fill="none" stroke="#2a1a3a" stroke-width="4.5" stroke-linecap="round">
+      <path d="M34 57 Q44 44 54 57"/><path d="M66 57 Q76 44 86 57"/>
+    </g>
+  </g>
+  <!-- boca -->
+  <path class="m-smile" d="M48 74 Q60 86 72 74" fill="none" stroke="#2a1a3a" stroke-width="4" stroke-linecap="round"/>
+  <g class="m-talk"><ellipse cx="60" cy="78" rx="9" ry="8" fill="#7a1f3a"/><ellipse cx="60" cy="82" rx="5" ry="3" fill="#ff6f8f"/></g>
+  <ellipse class="m-o" cx="60" cy="79" rx="5" ry="6" fill="#7a1f3a"/>
+</svg>
+</div>
+<div class="mbub" id="mbub" hidden></div>
+
+<script>
+(function(){
+const M=$('masc'),BUB=$('mbub');
+let mT=0,bT=0,talking=0;
+function mood(c,ms){M.classList.remove('happy','sad','wave','tickle');void M.offsetWidth;if(c)M.classList.add(c);clearTimeout(mT);if(c)mT=setTimeout(()=>M.classList.remove(c),ms||1500)}
+function bubble(t,ms){if(M.hidden)return;BUB.textContent=t;BUB.hidden=false;clearTimeout(bT);bT=setTimeout(()=>BUB.hidden=true,ms||2600)}
+window.LUMI={mood,bubble};
+/* la mascota mueve la boca cuando la voz habla */
+const _say=say;
+say=function(text,done){const id=++talking;M.classList.add('talk');
+  const stop=()=>{if(id===talking)M.classList.remove('talk')};
+  _say(text,function(){stop();done&&done()});setTimeout(stop,Math.min(6000,1200+String(text).length*95))};
+/* ¿dónde está la mascota? grande en el inicio, chica en juegos, oculta donde estorba */
+const HIDE={traza:1,pinta:1,escribe:1};
+function place(){const inStart=!$('start').hidden,inGame=!$('game').hidden;
+  M.hidden=!(inStart||(inGame&&!HIDE[G.id]));M.classList.toggle('home',inStart);document.body.classList.toggle('mg',inGame&&!M.hidden);BUB.hidden=true}
+new MutationObserver(place).observe($('start'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(place).observe($('game'),{attributes:true,attributeFilter:['hidden']});
+place();
+/* tocar a Lumi: se ríe y dice algo */
+const FR=['¡Hola! Soy Lumi','¡Jiji, cosquillas!','¡Vamos a jugar!','¡Tú puedes!','¡Me encanta aprender contigo!','¡Ñam, me gustan las frutas!','¿Jugamos a los sonidos?','¡Eres mi mejor amigo!'];
+let fi=0;
+M.addEventListener('click',()=>{unlock();const t=FR[fi++%FR.length];mood(fi%2?'tickle':'happy',900);bubble(t);
+  tone(660,0,.08,'sine',.15);tone(990,.07,.1,'sine',.12);tone(1320,.14,.12,'sine',.1);say(t)});
+/* saludo y burbujas de animales en el inicio */
+const HELLO=['¡Hola! ¿A qué jugamos hoy?','¡Toca un juego!','¿Jugamos?'];
+function greet(){if($('start').hidden)return;mood('wave',1800);bubble(pick(HELLO),3200)}
+setTimeout(greet,700);
+let fl=null;
+function floater(){if(!$('start').hidden&&document.visibilityState==='visible'){try{const d=pick(Math.random()<.6||!F().length?A():F());const im=document.createElement('img');
+  im.className='floaty';im.src=d.img;im.alt='';im.style.left=(4+Math.random()*86)+'vw';im.style.top='100vh';const dur=9+Math.random()*7;im.style.animationDuration=dur+'s';
+  $('start').appendChild(im);setTimeout(()=>im.remove(),dur*1000+200)}catch(e){}}}
+fl=setInterval(floater,2200);for(let i=0;i<3;i++)setTimeout(floater,i*500);
+/* barra de 5 puntitos hacia el próximo sticker */
+function mkBar(){const d=document.createElement('div');d.className='nextstk';d.setAttribute('aria-hidden','true');d.innerHTML='<i></i><i></i><i></i><i></i><i></i><b>🎁</b>';return d}
+const barG=mkBar();$('game').querySelector('.ghead').after(barG);
+const barS=mkBar();$('start').querySelector('.topbar').appendChild(barS);
+const _upd=updStars;
+updStars=function(){_upd();const n=STARS%5;[barG,barS].forEach(b=>{b.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i<n));b.classList.toggle('full',n===4)})};
+updStars();
+/* estrella que vuela hasta el contador */
+function flyStar(){const tgt=($('game').hidden?$('albumBtn'):$('gStars')).getBoundingClientRect();const s=document.createElement('span');s.className='flystar';s.textContent='⭐';document.body.appendChild(s);
+  const x0=innerWidth/2-28,y0=innerHeight/2-28,x1=tgt.left+tgt.width/2-28,y1=tgt.top+tgt.height/2-28;
+  try{s.animate([{transform:`translate(${x0}px,${y0}px) scale(.3)`},{transform:`translate(${x0}px,${y0-60}px) scale(1.6) rotate(180deg)`,offset:.35},{transform:`translate(${x1}px,${y1}px) scale(.5) rotate(540deg)`}],{duration:1000,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{s.remove();blip()}}catch(e){s.remove()}}
+/* racha de aciertos + frases variadas */
+let streak=0,errs=0;
+const PRAISE=['¡Muy bien!','¡Excelente!','¡Bravo!','¡Genial!','¡Lo lograste!','¡Súper!','¡Eso es!','¡Fantástico!'];
+const COMBO={3:['¡Tres seguidas!','¡Tres seguidas! ¡Eres increíble!'],5:['¡Cinco seguidas!','¡Cinco seguidas! ¡Súper estrella!'],8:['¡Ocho seguidas!','¡Ocho seguidas! ¡Imparable!'],12:['¡Doce seguidas!','¡Doce seguidas! ¡Eres un campeón!']};
+function comboTxt(t){const c=document.createElement('div');c.className='combo';c.textContent=t;document.body.appendChild(c);setTimeout(()=>c.remove(),1700)}
+const _win=win;
+win=function(set,msg,after,big){
+  streak++;errs=0;msg=String(msg).replace(/^¡Muy bien!/,pick(PRAISE));
+  const c=COMBO[streak]||(streak>12&&streak%5===0?['¡'+streak+' seguidas!','¡'+streak+' seguidas! ¡Wow!']:null);
+  if(c){comboTxt(c[0]);msg+='. '+c[1];setTimeout(()=>{confetti(160);claps();[784,988,1175,1568].forEach((f,i)=>tone(f,i*.07,.25,'square',.08))},300)}
+  mood('happy',1500);bubble(pick(['¡Bien!','¡Sí!','¡Wiii!','¡Bravo!','¡Genial!']),1600);flyStar();
+  return _win(set,msg,after,big||!!c)};
+/* error: Lumi anima, y tras 2 errores la respuesta correcta brilla */
+const _oops=oops;
+oops=function(){_oops();streak=0;errs++;mood('sad',1100);bubble(pick(['¡Casi!','¡Intenta otra vez!','¡Tú puedes!']),1600);
+  if(errs>=2){const ok=gBody.querySelector('[data-ok]:not(.ok)');if(ok&&!ok.classList.contains('hint')){ok.classList.add('hint');const h=document.createElement('span');h.className='hand';h.textContent='👆';ok.appendChild(h)}}};
+const _og=openGame;
+openGame=function(id){streak=0;errs=0;return _og(id)};
+/* sticker nuevo: primero un regalo que hay que tocar para abrir */
+giveSticker=function(set,after){
+  let pool=(set==='f'?F():A()).filter(d=>!STK.includes(skey(set,d)));
+  if(!pool.length&&set==='f'){set='a';pool=A().filter(d=>!STK.includes(skey('a',d)))}
+  if(!pool.length&&set==='a'&&F().length){set='f';pool=F().filter(d=>!STK.includes(skey('f',d)))}
+  if(!pool.length){after&&after();return}
+  const d=pick(pool);STK.push(skey(set,d));saveR();updStars();
+  const box=$('stk').querySelector('.stkbox');
+  let gb=box.querySelector('.giftbox');if(!gb){gb=document.createElement('button');gb.className='giftbox';gb.textContent='🎁';gb.setAttribute('aria-label','Abrir regalo');
+    const gh=document.createElement('div');gh.className='ghint';gh.style.display='none';gh.textContent='¡Toca el regalo!';box.prepend(gh);box.prepend(gb)}
+  $('stkImg').src=d.img;$('stkName').textContent=d.name;box.classList.add('gift');$('stk').hidden=false;
+  [523,659,784].forEach((f,i)=>tone(f,i*.12,.2,'triangle',.15));
+  const t=G.tok;setTimeout(()=>say('¡Un regalo! ¡Tócalo para abrirlo!'),300);
+  gb.onclick=()=>{unlock();try{speechSynthesis.cancel()}catch(e){}box.classList.remove('gift');
+    const im=$('stkImg');im.style.animation='none';void im.offsetWidth;im.style.animation='';
+    confetti(240);claps();cheer();
+    setTimeout(()=>{token++;const nm=()=>say('¡Ganaste un sticker nuevo! '+d.name);if(set==='a'&&d.snd)playSound(d,()=>setTimeout(nm,200));else nm()},400)};
+  $('stkOk').onclick=()=>{unlock();$('stk').hidden=true;stopSound();try{speechSynthesis.cancel()}catch(e){};if(t===G.tok)after&&after()};
+};
+/* tarjeta grande: la foto salta */
+const _open=open;
+open=function(i){_open(i);const b=$('big');b.classList.remove('boing');void b.offsetWidth;b.classList.add('boing')};
+/* recordatorio amable de descanso cada 20 minutos de juego */
+let playMs=0,lastTick=Date.now();
+setInterval(()=>{const now=Date.now();if(document.visibilityState==='visible')playMs+=now-lastTick;lastTick=now;
+  if(playMs>=20*60*1000){playMs=0;M.hidden=false;mood('wave',2500);bubble('¡Jugamos harto! Descansemos los ojitos 😴',8000);say('¡Jugamos harto! ¿Descansamos los ojitos un ratito?')}},15000);
+})();
+</script>
 </body>
+
 </html>
